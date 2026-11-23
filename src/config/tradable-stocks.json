@@ -1,0 +1,248 @@
+{
+ "_note": "Tradable universe: tokenized stocks on Base with a USDC pool of >= $10K liquidity. Generated from stockhooks app/src/lib/stock-list.json + contracts/script/zap-routes.json (checked on-chain 2026-11-22).",
+ "stocks": [
+  {
+   "symbol": "NVDAc",
+   "ticker": "NVDA",
+   "name": "NVIDIA",
+   "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC"
+  },
+  {
+   "symbol": "GOOGLc",
+   "ticker": "GOOGL",
+   "name": "Alphabet",
+   "address": "0xb2000000000000000000002D0BA3164cc74f58B7",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3"
+  },
+  {
+   "symbol": "AMZNc",
+   "ticker": "AMZN",
+   "name": "Amazon.com",
+   "address": "0xb200000000000000000000d9192b6B456483C2E8",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x532e0F46d1e528507FC9454d5847C231f23bDDf6"
+  },
+  {
+   "symbol": "SNDKc",
+   "ticker": "SNDK",
+   "name": "Sandisk",
+   "address": "0xb200000000000000000000397293Cb8cda9a10c5",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x2836e062a3fe75943a7F4A552E2365b98E414E75"
+  },
+  {
+   "symbol": "ANTc",
+   "ticker": "ANT",
+   "name": "Anthropic",
+   "address": "0xb20000000000000000000016e38FD364d271Ba28",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x599C4225FE90214795a0be228D20d7680f8CED15"
+  },
+  {
+   "symbol": "SPCXc",
+   "ticker": "SPCX",
+   "name": "Space Exploration Technologies",
+   "address": "0xb2000000000000000000007b9fcbd005511aCBd5",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x880dB7Dda4407D99508574E680d067D1164B3cFE"
+  },
+  {
+   "symbol": "METAc",
+   "ticker": "META",
+   "name": "Meta Platforms",
+   "address": "0xb2000000000000000000008bC8786B856E61707C",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0xd072410fa13D242e1d53721Bcf7AF02e3455DC96"
+  },
+  {
+   "symbol": "MUc",
+   "ticker": "MU",
+   "name": "Micron Technology",
+   "address": "0xb200000000000000000000Fd2f87532B90095211",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x41e21950362B1014bC629252ecFFF8fcA5F1646C"
+  },
+  {
+   "symbol": "MSTRc",
+   "ticker": "MSTR",
+   "name": "Strategy",
+   "address": "0xb2000000000000000000004884b426556b92883d",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153"
+  },
+  {
+   "symbol": "TSLAc",
+   "ticker": "TSLA",
+   "name": "Tesla",
+   "address": "0xb2000000000000000000001e800a7f5189430cD0",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x7A33000372f3F028f074182CCb9d16cBEEfBF920"
+  },
+  {
+   "symbol": "MSFTc",
+   "ticker": "MSFT",
+   "name": "Microsoft",
+   "address": "0xB200000000000000000000Ab99cFa739E253872B",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x2740C0faAb738F6e346e545fDE02aEF9B1A01ee7"
+  },
+  {
+   "symbol": "AAPLc",
+   "ticker": "AAPL",
+   "name": "Apple",
+   "address": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0xF5FCB9CDAFcE67d50AfEf298F88E709d2B946BA6"
+  },
+  {
+   "symbol": "NFLXc",
+   "ticker": "NFLX",
+   "name": "Netflix",
+   "address": "0xb20000000000000000000058B8c947e44011dFE6",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x67Ba8dBeDC6D7f93f0F5967Aa2420715f1edC756"
+  },
+  {
+   "symbol": "PLTRc",
+   "ticker": "PLTR",
+   "name": "Palantir Technologies",
+   "address": "0xb2000000000000000000007d16372840dF4dAbbe",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0xA0473ceD0cd1bfB857e3E04B5FA4b6aF18C5e44d"
+  },
+  {
+   "symbol": "AMDc",
+   "ticker": "AMD",
+   "name": "Advanced Micro Devices",
+   "address": "0xB2000000000000000000000d8Ce462E99ee7A47B",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x138Cb591C4A7D854D796E1906af8228d84CB7642"
+  },
+  {
+   "symbol": "ORCLc",
+   "ticker": "ORCL",
+   "name": "Oracle",
+   "address": "0xb200000000000000000000347AFbA223D7B6b63C",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x62B5452E80E50B047dcF6dd3Fb6a1D266C678eB5"
+  },
+  {
+   "symbol": "TTWOc",
+   "ticker": "TTWO",
+   "name": "Take-Two Interactive Software",
+   "address": "0xB200000000000000000000f720C26062Bc3067Da",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x18907cAE5a9c7b45F85c5d2e1F7508C27c134f83"
+  },
+  {
+   "symbol": "HIMSc",
+   "ticker": "HIMS",
+   "name": "Hims & Hers Health",
+   "address": "0xB20000000000000000000043a599976181Bcf336",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x41D7793FAa4Ca181B6f021423fF3F9015C00b2ff"
+  },
+  {
+   "symbol": "HOODc",
+   "ticker": "HOOD",
+   "name": "Robinhood Markets",
+   "address": "0xb2000000000000000000006F944897540579D3f2",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x25B45fF27bd03dAfa0C0bf458762FFD0911fA9de"
+  },
+  {
+   "symbol": "MRNAc",
+   "ticker": "MRNA",
+   "name": "Moderna",
+   "address": "0xB200000000000000000000e215e9B76ecBA02468",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x4ae3780242F43ef63C471Fb8c2E9D30ec5fd5821"
+  },
+  {
+   "symbol": "MRVLc",
+   "ticker": "MRVL",
+   "name": "Marvell Technology",
+   "address": "0xB200000000000000000000eC3c4c7395Cc609813",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x611ab290422d534D9595b01e648911fefA963137"
+  },
+  {
+   "symbol": "AVGOc",
+   "ticker": "AVGO",
+   "name": "Broadcom",
+   "address": "0xB200000000000000000000Fc737aeA6196aB5a4c",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x086A1447D0851F0aeA9D09D6c547fEC8E97be413"
+  },
+  {
+   "symbol": "CRCLc",
+   "ticker": "CRCL",
+   "name": "Circle Internet Group",
+   "address": "0xB20000000000000000000019f6E7C675b73C2e4D",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x294666AD6a415E8C33Af801225c04079BB4f1133"
+  },
+  {
+   "symbol": "BEc",
+   "ticker": "BE",
+   "name": "Bloom Energy",
+   "address": "0xb20000000000000000000016f9dfe862feBA122b",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0xDe2BfE5409aD9e825cdB3562A06EDaFb9d753DFc"
+  },
+  {
+   "symbol": "INTCc",
+   "ticker": "INTC",
+   "name": "Intel",
+   "address": "0xB2000000000000000000004AFF16039bA04bdFBc",
+   "decimals": 8,
+   "chainlinkFeed": true,
+   "usdcPool": "0x3D384288fA79B51De882B06B617aB7989CcAd4f3"
+  },
+  {
+   "symbol": "LLYc",
+   "ticker": "LLY",
+   "name": "Eli Lilly &",
+   "address": "0xB200000000000000000000f1a0F91e34892E4718",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0x2b7ee4623ec6AfbC1e587b2668c0ED8F3ff44949"
+  },
+  {
+   "symbol": "SKHYc",
+   "ticker": "SKHY",
+   "name": "SK hynix",
+   "address": "0xb200000000000000000000187f7071D6E321a7d2",
+   "decimals": 8,
+   "chainlinkFeed": false,
+   "usdcPool": "0xEBC746A47ebb274de1dbDC9a465E6C5C2301C5DA"
+  }
+ ]
+}
