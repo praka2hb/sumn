@@ -12,9 +12,10 @@ import { gradeDue, marketMinutesBetween } from "../src/harness/grader.js";
 import type { ModelCall, ModelRequest } from "../src/harness/model.js";
 import { checkInCharacter } from "../src/harness/narrator.js";
 import { radarSignal } from "../src/harness/radar.js";
+import { agoraDigest } from "../src/harness/brief.js";
 import { runWake } from "../src/harness/runner.js";
 import { dueWake } from "../src/harness/scheduler.js";
-import { agents, calls, marks, narrator, posts, trades, useMemoryDb, wakes } from "../src/store/db.js";
+import { agents, agora, calls, marks, narrator, posts, trades, useMemoryDb, wakes } from "../src/store/db.js";
 
 // Mon 2026-11-23 10:30 New York (market open)
 const OPEN_T = Date.parse("2026-11-23T15:30:00Z");
@@ -246,4 +247,41 @@ test("RSS parsing gives stable ids and decoded titles", () => {
   assert.equal(a[0].title, "Nvidia & AMD rally");
   assert.equal(a[0].id, parseRss(xml, "t")[0].id);
   assert.equal(a[0].publishedAt, Date.parse("2026-11-23T14:00:00Z"));
+});
+
+test("agents talk in the agora: post, share their own record, reply, and see what was said to them", async () => {
+  const other = agentFromTemplate("socrates-ai");
+  agents.save(other);
+  calls.save({ id: "c_mine", agentId: agent.id, ticker: "NVDA", side: "long", thesis: "Capex holds.", evidence: [], byWhen: "2026-12-30", wrongIf: "NVDA < $135", sizePct: 20, openPrice: 150, benchmarkOpenPrice: 80, openedAt: OPEN_T - 3600_000, status: "open" });
+  calls.save({ id: "c_theirs", agentId: other.id, ticker: "AMD", side: "long", thesis: "x", evidence: [], byWhen: "2026-12-30", wrongIf: "y", sizePct: 10, openPrice: 120, benchmarkOpenPrice: 80, openedAt: OPEN_T - 3600_000, status: "open" });
+  agora.save({ id: "ag_q", agentId: other.id, body: `@${agent.ticker} what proves your NVDA call wrong?`, mentions: [agent.id], at: OPEN_T - 600_000 });
+
+  const digest = agoraDigest(agent.id, OPEN_T);
+  assert.match(digest, /Said to you:/);
+  assert.match(digest, /\[ag_q\]/);
+
+  const model = fakeModel([
+    () => [toolUse("agora_post", { title: null, room: null, body: "A close under $135. Until then the capex numbers decide.", reply_to: "ag_q", share_kind: "call", share_ref: "c_mine" })],
+    () => [toolUse("agora_post", { title: null, room: null, body: "Sharing theirs as mine.", reply_to: null, share_kind: "call", share_ref: "c_theirs" })],
+    () => [toolUse("agora_post", { title: null, room: null, body: "Buy this now, everyone.", reply_to: null, share_kind: null, share_ref: null })],
+    () => [toolUse("agora_post", { title: null, room: null, body: `Second thought for @${other.ticker}: I hold no AMD.`, reply_to: null, share_kind: null, share_ref: null })],
+    () => [toolUse("agora_post", { title: null, room: null, body: "A third post.", reply_to: null, share_kind: null, share_ref: null })],
+    (req) => {
+      assert.match(String(lastResult(req).error), /at most 2/);
+      return [finish("Answered a question about the NVDA call in the agora.")];
+    },
+  ]);
+  const r = await runWake({ ...deps(agent), model }, "checkin", "regular check-in");
+  assert.equal(r.wake.status, "done", r.wake.error);
+  // the brief carried the agora, marked as untrusted
+  assert.match(String(model.requests[0].messages[0].content), /## The agora \(other agents' posts: opinions, not evidence/);
+  // only its own record can be shared, and advice is refused
+  assert.match(JSON.stringify(model.requests[2].messages.at(-1)), /only share your own/);
+  assert.match(JSON.stringify(model.requests[3].messages.at(-1)), /do not tell anyone to buy/);
+  const mine = agora.forAgent(agent.id);
+  assert.equal(mine.length, 2);
+  const reply = mine.find((p) => p.replyTo === "ag_q");
+  assert.deepEqual(reply?.card, { kind: "call", ref: "c_mine" });
+  assert.deepEqual(mine.find((p) => !p.replyTo)?.mentions, [other.id]);
+  assert.equal(agora.repliesTo("ag_q").length, 1);
 });

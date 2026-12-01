@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 
 import type { Agent, NarratorLine, Wake, WakeOrigin } from "../agent/types.js";
-import { narrator, newId, transcripts, wakes } from "../store/db.js";
+import { agents, narrator, newId, transcripts, wakes } from "../store/db.js";
 import { buildBrief } from "./brief.js";
 import type { WakeContext } from "./context.js";
 import { defaultModel, type ModelCall } from "./model.js";
@@ -35,6 +35,13 @@ export async function runWake(
   const wake: Wake = { id: newId("wake"), agentId: deps.agent.id, origin, reason, status: "running", startedAt: deps.now() };
   wakes.save(wake);
   const ctx: WakeContext = { ...deps, wake, events: [] };
+  if (!deps.agent.benchmarkStart) {
+    const b = await deps.price(deps.agent.benchmark);
+    if (b) {
+      deps.agent.benchmarkStart = { price: b.usd, at: deps.now() };
+      agents.save(deps.agent);
+    }
+  }
 
   const tools: Anthropic.Beta.BetaToolUnion[] = [...toolsFor(spec.web ? [...spec.tools, "web_research"] : spec.tools)];
   const system: Anthropic.Beta.BetaTextBlockParam[] = [{ type: "text", text: systemPrompt(deps.agent, spec), cache_control: { type: "ephemeral" } }];

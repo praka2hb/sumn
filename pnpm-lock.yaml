@@ -11,12 +11,21 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.12.0
         version: 1.12.0
+      '@bankr/launch-sdk':
+        specifier: 1.0.0
+        version: 1.0.0(viem@2.58.4(typescript@5.9.3))
+      '@hono/node-server':
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.21)
       '@privy-io/node':
         specifier: ^0.11.0
         version: 0.11.0(viem@2.58.4(typescript@5.9.3))
       dotenv:
         specifier: ^17.4.1
         version: 17.4.2
+      hono:
+        specifier: ^4.13.21
+        version: 4.13.21
       viem:
         specifier: ^2.47.6
         version: 2.58.4(typescript@5.9.3)
@@ -48,6 +57,12 @@ packages:
   '@babel/runtime@7.29.15':
     resolution: {integrity: sha512-304gsbbGVmQc+cNGHzwHBlqepYdWLKj3VXCQBGt/EGcV7PUPfKI7kAUNW1FZEOCwlQiLvQjg1JEaAlRQ616h+Q==}
     engines: {node: '>=6.9.0'}
+
+  '@bankr/launch-sdk@1.0.0':
+    resolution: {integrity: sha512-Gt94ZxXPd0RcS6pezZSGsd+xtOu1NY/X0MKYQXwZIlDWFdzC9mGGCxnzDv1KV1vUuYeKsBLHYCRMxXbv1JhA8w==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      viem: ^2.57.8
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -205,6 +220,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@hono/node-server@2.1.11':
+    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      hono: ^4 || ^5.0.0-0
+
   '@hpke/chacha20poly1305@1.8.1':
     resolution: {integrity: sha512-EqIpqvybIQrdMMbVcrF9cr6q8PZWbKQ60428iZyESjGO8j9jJCsILNHaCyWWBwnJYAKT8nZko5sNIkIXmlHsuw==}
     engines: {node: '>=16.0.0'}
@@ -307,6 +328,10 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
+  hono@4.13.21:
+    resolution: {integrity: sha512-h9UsguqfVk4kjUwLvQpHOmOaJpW10jz9lp8bvKUUa04wJG/fabKFBqXZ06D6LFaeKQZtUZRVeg0gfkTTEsX7Mw==}
+    engines: {node: '>=16.9.0'}
+
   isows@1.0.7:
     resolution: {integrity: sha512-I1fSfDCZL5P0v33sVqeTDSpcstAg/N+wF5HS033mogOVIp4B+oHC7oOCsA3axAbBSGTJ8QubbNmnIRN/h8U7hg==}
     peerDependencies:
@@ -388,6 +413,10 @@ snapshots:
 
   '@babel/runtime@7.29.15': {}
 
+  '@bankr/launch-sdk@1.0.0(viem@2.58.4(typescript@5.9.3))':
+    dependencies:
+      viem: 2.58.4(typescript@5.9.3)
+
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
 
@@ -465,6 +494,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@hono/node-server@2.1.11(hono@4.13.21)':
+    dependencies:
+      hono: 4.13.21
 
   '@hpke/chacha20poly1305@1.8.1':
     dependencies:
@@ -566,6 +599,8 @@ snapshots:
 
   fsevents@2.3.3:
     optional: true
+
+  hono@4.13.21: {}
 
   isows@1.0.7(ws@8.21.0):
     dependencies:

@@ -27,6 +27,18 @@ export const AGENT_COIN = {
   defaultStartFdvUsd: 10_000,
 } as const;
 
+/**
+ * Agent coins launched on Bankr's contracts (src/coin/bankr.ts). Pips of volume: 10,000 = 1%.
+ * Bankr's cut is 10% of the fee (half to the coin's holders) and can't be changed; the rest is ours to split.
+ */
+export const BANKR_COIN = {
+  feePips: 15_000, // 1.5% per trade
+  bankrPips: 1_500, // Bankr + holders: 10% of the fee
+  platformPips: 3_500, // our launchpad payee: 0.35%
+  agentPips: 10_000, // the agent wallet: 1.0%
+  launchpadId: () => (process.env.BANKR_LAUNCHPAD_ID ? BigInt(process.env.BANKR_LAUNCHPAD_ID) : undefined),
+} as const;
+
 export type Stock = {
   symbol: string; // e.g. NVDAc
   ticker: string; // e.g. NVDA

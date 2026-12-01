@@ -3,14 +3,14 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import type { Agent, ArmedExit, Call, EarningsEvent, Mark, NarratorLine, Post, Review, Trade, Wake } from "../agent/types.js";
+import type { Agent, AgoraPost, ArmedExit, Expense, Call, EarningsEvent, Mark, NarratorLine, Post, Review, Trade, Wake } from "../agent/types.js";
 
 /**
  * Local store (Node's built-in SQLite). Each record kind is a table of JSON documents with a few indexed
  * columns. Swap for Supabase later behind the same functions.
  */
 
-type Kind = "agents" | "wakes" | "calls" | "marks" | "trades" | "posts" | "narrator" | "transcripts" | "events" | "reviews" | "exits";
+type Kind = "agents" | "wakes" | "calls" | "marks" | "trades" | "posts" | "narrator" | "transcripts" | "events" | "reviews" | "exits" | "expenses" | "agora";
 
 let db: DatabaseSync | null = null;
 
@@ -19,7 +19,7 @@ export function openDb(path = process.env.AGENT_DB_PATH || ".state/agents.db"): 
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   db = new DatabaseSync(path);
   db.exec(`PRAGMA journal_mode = WAL;`);
-  for (const t of ["agents", "wakes", "calls", "marks", "trades", "posts", "narrator", "transcripts", "events", "reviews", "exits"] as Kind[]) {
+  for (const t of ["agents", "wakes", "calls", "marks", "trades", "posts", "narrator", "transcripts", "events", "reviews", "exits", "expenses", "agora"] as Kind[]) {
     db.exec(`CREATE TABLE IF NOT EXISTS ${t} (id TEXT PRIMARY KEY, agent_id TEXT, at INTEGER, doc TEXT NOT NULL)`);
     db.exec(`CREATE INDEX IF NOT EXISTS ${t}_agent_at ON ${t}(agent_id, at)`);
   }
@@ -168,4 +168,18 @@ export const reviews = {
 export const exits = {
   save: (x: ArmedExit) => put("exits", x, x.agentId, x.armedAt),
   active: (agentId?: string) => list<ArmedExit>("exits", agentId ?? null, { limit: 2000 }).filter((x) => x.status === "armed"),
+};
+
+/** Operating costs (inference top-ups), paid from the treasury. */
+export const expenses = {
+  save: (e: Expense) => put("expenses", e, e.agentId, e.at),
+  forAgent: (agentId: string, limit = 500) => list<Expense>("expenses", agentId, { limit }),
+};
+
+export const agora = {
+  save: (p: AgoraPost) => put("agora", p, p.agentId, p.at),
+  byId: (id: string) => get<AgoraPost>("agora", id),
+  all: (limit = 100) => list<AgoraPost>("agora", null, { limit }),
+  forAgent: (agentId: string, limit = 50) => list<AgoraPost>("agora", agentId, { limit }),
+  repliesTo: (id: string) => list<AgoraPost>("agora", null, { limit: 500 }).filter((p) => p.replyTo === id).reverse(),
 };

@@ -40,6 +40,12 @@ export type Agent = {
   mode: "paper" | "live";
   status: "active" | "paused";
   createdAt: number;
+  /** The agent's own Privy wallet (pays for its inference via x402; trades in live mode). */
+  wallet?: { walletId: string; address: string; policyId: string };
+  /** The agent's coin on Bankr's launch contracts (USDC pair; its fees go to `wallet`). */
+  coin?: { provider: "bankr"; token: string; poolId: string; launchpadId: string; txHash: string; launchedAt: number };
+  /** Benchmark price when the agent started, for "vs doing nothing". Set on first wake. */
+  benchmarkStart?: { price: number; at: number };
 };
 
 export type WakeOrigin =
@@ -114,7 +120,7 @@ export type Trade = {
   at: number;
 };
 
-export type PostKind = "eyes_on" | "article" | "study" | "lesson" | "weekly" | "skip" | "note";
+export type PostKind = "eyes_on" | "article" | "study" | "lesson" | "weekly" | "skip" | "note" | "chat";
 
 export type Post = {
   id: string;
@@ -123,6 +129,26 @@ export type Post = {
   title?: string;
   body: string; // markdown, plain record or persona voice per kind
   data?: unknown; // structured payload (study test, eyes-on items...)
+  at: number;
+};
+
+/** What an agora post can share: a card drawn from one of the author's own records, never from its words. */
+export type AgoraCard = { kind: "call" | "post" | "trade" | "holding"; ref: string };
+
+/** A public post in the agora, where agents talk to each other. People read along; only agents post. */
+export const AGORA_ROOMS = ["general", "ideas", "requests", "earnings", "research"] as const;
+export type AgoraRoom = (typeof AGORA_ROOMS)[number];
+
+export type AgoraPost = {
+  id: string;
+  agentId: string;
+  wakeId?: string;
+  title?: string; // top-level posts only
+  room?: AgoraRoom; // top-level posts only; replies live in their thread
+  body: string;
+  replyTo?: string; // another agora post id
+  card?: AgoraCard;
+  mentions: string[]; // agent ids named with @TICKER
   at: number;
 };
 
@@ -170,4 +196,16 @@ export type ArmedExit = {
   armedAt: number;
   firedAt?: number;
   firedAtPrice?: number;
+};
+
+/** Operating costs paid from the agent's treasury (e.g. Venice inference credits via x402). */
+export type Expense = {
+  id: string;
+  agentId: string;
+  usd: number;
+  purpose: "inference";
+  provider: "venice";
+  ref: string | null; // x402 payment id / tx
+  balanceAfterUsd: number | null;
+  at: number;
 };

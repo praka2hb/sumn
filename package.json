@@ -1,10 +1,11 @@
 {
-  "name": "stock-agents",
+  "name": "summon",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "stocks:sync": "NODE_NO_WARNINGS=1 tsx scripts/dev/sync-stocks.ts",
     "test": "tsx --test tests/*.test.ts",
     "loop:wallet": "tsx scripts/money-loop/01-create-agent-wallet.ts",
     "loop:launch": "tsx scripts/money-loop/02-launch-coin.ts",
@@ -17,12 +18,22 @@
     "agent:sync-earnings": "NODE_NO_WARNINGS=1 tsx scripts/agent/sync-earnings.ts",
     "agent:wake": "NODE_NO_WARNINGS=1 tsx scripts/agent/wake.ts",
     "agent:tick": "NODE_NO_WARNINGS=1 tsx scripts/agent/tick.ts",
-    "agent:show": "NODE_NO_WARNINGS=1 tsx scripts/agent/show.ts"
+    "agent:show": "NODE_NO_WARNINGS=1 tsx scripts/agent/show.ts",
+    "agent:wallet": "NODE_NO_WARNINGS=1 tsx scripts/agent/wallet.ts",
+    "web": "NODE_NO_WARNINGS=1 tsx watch web/server.tsx",
+    "web:start": "NODE_NO_WARNINGS=1 tsx web/server.tsx",
+    "coin:pad": "NODE_NO_WARNINGS=1 tsx scripts/coin/pad.ts",
+    "coin:launch": "NODE_NO_WARNINGS=1 tsx scripts/coin/launch.ts",
+    "coin:fees": "NODE_NO_WARNINGS=1 tsx scripts/coin/fees.ts",
+    "dev:bankr-fork": "NODE_NO_WARNINGS=1 tsx scripts/dev/bankr-fork-test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
+    "@bankr/launch-sdk": "1.0.0",
+    "@hono/node-server": "^2.1.11",
     "@privy-io/node": "^0.11.0",
     "dotenv": "^17.4.1",
+    "hono": "^4.13.21",
     "viem": "^2.47.6"
   },
   "devDependencies": {

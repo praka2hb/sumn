@@ -180,3 +180,20 @@ test("drafter: calls the model once and builds an original persona with arc stat
   assert.equal(d.agent.persona?.arc.bad, "becalmed");
   assert.equal(d.unavailable[0].wanted, "shorting");
 });
+
+test("drafter keeps the curated philosopher selected by name", () => {
+  const d = validateDraft("Compare each earnings forecast with reality", "Hypatia", {
+    name: "Earnings Analyst",
+    ticker: "HYP",
+    mission: "Forecast earnings",
+    scope: ["NVDA"],
+    benchmark: "NVDA",
+    rules: { max_position_pct: 25, max_open_positions: 4, holding_style: "days" },
+    persona: null,
+    unavailable: [],
+    activity_warning: null,
+    first_questions: [],
+  });
+  assert.equal(d.agent.persona?.id, "hypatia-evidence");
+  assert.equal(d.agent.persona?.arc.state, "calibrated");
+});

@@ -68,7 +68,7 @@ export function toOpenRouterMessages(req: ModelRequest): ORMessage[] {
   return out;
 }
 
-function toOpenRouterTools(req: ModelRequest) {
+export function toOpenRouterTools(req: ModelRequest) {
   return (req.tools ?? [])
     .filter((t) => "input_schema" in (t as object))
     .map((t) => {
@@ -79,7 +79,7 @@ function toOpenRouterTools(req: ModelRequest) {
 
 const EFFORT: Record<string, "low" | "medium" | "high"> = { low: "low", medium: "medium", high: "high", xhigh: "high", max: "high" };
 
-type ORResponse = {
+export type ORResponse = {
   id: string;
   model: string;
   choices: { finish_reason: string | null; native_finish_reason?: string; message: ORMessage & { role: "assistant" } }[];
@@ -129,7 +129,7 @@ async function post(body: unknown): Promise<ORResponse> {
   for (let attempt = 0; attempt < 4; attempt++) {
     const res = await fetch(API, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "stock-agents" },
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "summon" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(300_000),
     });
@@ -178,7 +178,7 @@ export async function webResearch(question: string): Promise<{ answer: string; s
 
 /** Running dollar spend reported by OpenRouter (usage.cost), read and reset per wake by the runner. */
 let spent = 0;
-function addCost(c: number | undefined) {
+export function addCost(c: number | undefined) {
   if (typeof c === "number" && Number.isFinite(c)) spent += c;
 }
 export function takeSpend(): number {

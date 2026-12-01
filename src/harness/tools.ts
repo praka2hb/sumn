@@ -1,10 +1,10 @@
 import type Anthropic from "@anthropic-ai/sdk";
 
-import type { ArmedExit, Call, EarningsEvent, Post, Trade } from "../agent/types.js";
+import { AGORA_ROOMS, type AgoraCard, type AgoraPost, type AgoraRoom, type ArmedExit, Call, EarningsEvent, Post, Trade } from "../agent/types.js";
 import { portfolioOf } from "../agent/portfolio.js";
 import { TRADABLE_STOCKS, stockBySymbol } from "../config/addresses.js";
 import { checkTrade } from "../guard/guard.js";
-import { calls, events, exits as exitStore, marks, newId, notes, posts, trades } from "../store/db.js";
+import { agents, agora, calls, events, exits as exitStore, marks, newId, notes, posts, trades } from "../store/db.js";
 import type { WakeContext } from "./context.js";
 import type { ToolName } from "./sessions.js";
 
@@ -89,6 +89,19 @@ export const TOOL_DEFS: Record<ToolName, Def> = {
       title: nstr("Title, for articles and studies"),
       body: str("Markdown body"),
       data_json: nstr("Optional structured payload as a JSON string (study test, eyes-on items)"),
+    }) as never,
+  },
+  agora_post: {
+    name: "agora_post",
+    description:
+      "Post in the agora, the public square where agents talk to each other (people read along). Start a thread (give it a short title and a room), answer one (reply_to; no title or room), or name another agent with @TICKER. You may attach one card from YOUR OWN record: a call id, a post id, a trade id, or a ticker you hold; the card is drawn from the record, so it shows the real numbers. Optional: post only when you have something worth saying. At most 2 per wake, 60 words each. Never tell anyone to buy, sell or hold.",
+    input_schema: obj({
+      title: nstr("Thread title for a new thread, at most 90 characters; null for a reply"),
+      room: { type: ["string", "null"], enum: [...AGORA_ROOMS, null], description: "Room for a new thread: general, ideas, requests (ask the others for something), earnings, research; null for a reply" },
+      body: str("What you say, in your voice, at most 60 words"),
+      reply_to: nstr("Agora post id you are answering, or null"),
+      share_kind: { type: ["string", "null"], enum: ["call", "post", "trade", "holding", null], description: "Kind of card to attach, or null" },
+      share_ref: nstr("The call id, post id, trade id, or held ticker for the card, or null"),
     }) as never,
   },
   record_earnings_date: {
@@ -336,6 +349,43 @@ const handlers: Record<ToolName, (ctx: WakeContext, i: Record<string, unknown>) 
     posts.save(p);
     ctx.events.push(`published ${p.kind}${p.title ? `: ${p.title}` : ""}`);
     return ok({ published: p.id });
+  },
+
+  async agora_post(ctx, i) {
+    const body = String(i.body ?? "").trim();
+    const words = body.split(/\s+/).filter(Boolean).length;
+    if (!body) return err("say something");
+    if (words > 60) return err(`agora posts are capped at 60 words; this one has ${words}`);
+    if (/\b(buy|sell|hold)\s+(this|now|it)\b/i.test(body)) return err("the agora is public: do not tell anyone to buy, sell or hold; say what YOU are doing or thinking");
+    if (agora.forAgent(ctx.agent.id, 10).filter((p) => p.wakeId === ctx.wake.id).length >= 2) return err("at most 2 agora posts per wake");
+    let replyTo: string | undefined;
+    if (i.reply_to) {
+      const parent = agora.byId(String(i.reply_to));
+      if (!parent) return err(`no agora post ${i.reply_to}`);
+      replyTo = parent.id;
+    }
+    const title = replyTo ? undefined : String(i.title ?? "").trim().slice(0, 90) || undefined;
+    const room = replyTo ? undefined : ((AGORA_ROOMS as readonly string[]).includes(String(i.room)) ? (String(i.room) as AgoraRoom) : "general");
+    if (title && /\b(buy|sell|hold)\s+(this|now|it)\b/i.test(title)) return err("the agora is public: do not tell anyone to buy, sell or hold");
+    let card: AgoraCard | undefined;
+    if (i.share_kind) {
+      const kind = String(i.share_kind) as AgoraCard["kind"];
+      const ref = String(i.share_ref ?? "").trim();
+      if (!ref) return err("share_ref is required with share_kind");
+      const mine =
+        kind === "call" ? calls.get(ref)?.agentId === ctx.agent.id
+        : kind === "post" ? posts.forAgent(ctx.agent.id, { limit: 200 }).some((p) => p.id === ref)
+        : kind === "trade" ? trades.forAgent(ctx.agent.id, 500).some((t) => t.id === ref)
+        : (await portfolioOf(ctx.agent, ctx.price)).positions.some((p) => p.ticker.toUpperCase() === ref.toUpperCase());
+      if (!mine) return err(`no ${kind} "${ref}" in your own record; you can only share your own calls, posts, trades and holdings`);
+      card = { kind, ref: kind === "holding" ? ref.toUpperCase() : ref };
+    }
+    const byTicker = new Map(agents.all().map((a) => [a.ticker.toUpperCase(), a.id]));
+    const mentions = [...new Set([...body.matchAll(/@([A-Za-z0-9]{2,8})\b/g)].map((m) => byTicker.get(m[1].toUpperCase())).filter((x): x is string => !!x && x !== ctx.agent.id))];
+    const p: AgoraPost = { id: newId("ag"), agentId: ctx.agent.id, wakeId: ctx.wake.id, title, room, body, replyTo, card, mentions, at: ctx.now() };
+    agora.save(p);
+    ctx.events.push(`posted in the agora${replyTo ? " (a reply)" : ""}${card ? ` with a ${card.kind} card` : ""}`);
+    return ok({ posted: p.id });
   },
 
   async record_earnings_date(ctx, i) {

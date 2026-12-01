@@ -10,6 +10,7 @@ import { livePrice } from "../../src/data/prices.js";
 import { liveDeps } from "../../src/harness/deps.js";
 import { gradeDue } from "../../src/harness/grader.js";
 import { runExits, runReviews, updateArc } from "../../src/harness/keeper.js";
+import { canThink } from "../../src/venice/funding.js";
 import { radarSignal } from "../../src/harness/radar.js";
 import { runWake } from "../../src/harness/runner.js";
 import { dueWake, idleLine } from "../../src/harness/scheduler.js";
@@ -44,6 +45,11 @@ async function tick() {
     }
     console.log(`${a.ticker}: ${due.origin} — ${due.reason}`);
     if (DRY) continue;
+    const think = await canThink(a); // on Venice the agent must be able to pay for its own inference
+    if (!think.ok) {
+      console.log(`${a.ticker}: can't pay for inference (${think.funding?.status}); skipping`);
+      continue;
+    }
     const r = await runWake(liveDeps(a), due.origin, due.reason);
     console.log(`${a.ticker}: ${r.wake.status} ($${(r.wake.usage?.costUsd ?? 0).toFixed(4)})${r.line ? ` · ${r.line.line}` : ""}${r.wake.error ? ` · ${r.wake.error}` : ""}`);
   }

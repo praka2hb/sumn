@@ -9,6 +9,7 @@ import "dotenv/config";
 
 import type { WakeOrigin } from "../../src/agent/types.js";
 import { liveDeps } from "../../src/harness/deps.js";
+import { canThink } from "../../src/venice/funding.js";
 import { runWake } from "../../src/harness/runner.js";
 import { dueWake } from "../../src/harness/scheduler.js";
 import { SESSIONS } from "../../src/harness/sessions.js";
@@ -33,6 +34,15 @@ if (!origin) {
   reason = due.reason;
 }
 
+const think = await canThink(agent);
+if (think.funding) {
+  const f = think.funding;
+  console.log(`inference funding: ${f.status} (Venice balance $${f.balanceAfter.toFixed(2)}${f.paidUsd ? `, paid $${f.paidUsd.toFixed(2)} via x402` : ""})`);
+}
+if (!think.ok) {
+  console.log(`not waking: ${think.funding?.detail ?? think.funding?.status}`);
+  process.exit(0);
+}
 console.log(`waking ${agent.name} ($${agent.ticker}): ${origin} — ${reason}`);
 const t0 = Date.now();
 const r = await runWake(liveDeps(agent), origin, reason);

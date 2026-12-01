@@ -21,7 +21,7 @@ const MARKET_FEEDS: { source: string; url: string }[] = [
   { source: "marketwatch", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories" },
 ];
 
-const tickerFeed = (t: string) => ({ source: `yahoo:${t}`, url: `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US&lang=en-US` });
+const tickerFeed = (t: string) => ({ source: `yahoo:${t}`, url: `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t.replace(".", "-")}&region=US&lang=en-US` });
 
 const decode = (s: string) =>
   s
@@ -62,7 +62,7 @@ export function parseRss(xml: string, source: string, tickers: string[] = []): N
 
 async function fetchFeed(f: { source: string; url: string }, tickers: string[] = []): Promise<NewsItem[]> {
   try {
-    const res = await fetch(f.url, { headers: { "User-Agent": "stock-agents/0.1 (+news reader)" }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(f.url, { headers: { "User-Agent": "summon/0.1 (+news reader)" }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return [];
     return parseRss(await res.text(), f.source, tickers);
   } catch {

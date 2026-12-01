@@ -1,5 +1,5 @@
 import type { Agent, Trade } from "./types.js";
-import { trades as tradeStore } from "../store/db.js";
+import { expenses as expenseStore, trades as tradeStore } from "../store/db.js";
 import type { PriceFn } from "../data/prices.js";
 
 /**
@@ -47,14 +47,16 @@ export function holdings(fills: Trade[]): { usdcDelta: number; byTicker: Record<
 export async function portfolioOf(agent: Agent, price: PriceFn): Promise<Portfolio> {
   const income = paperIncome(agent);
   const { usdcDelta, byTicker } = holdings(tradeStore.forAgent(agent.id, 5000));
-  const usdc = income + usdcDelta;
+  // Inference bought via x402 is an operating cost: it comes out of the treasury, and out of the reserve first.
+  const spent = expenseStore.forAgent(agent.id, 5000).reduce((s, e) => s + e.usd, 0);
+  const usdc = income + usdcDelta - spent;
   const positions: Position[] = [];
   for (const [ticker, h] of Object.entries(byTicker)) {
     if (h.qty <= 1e-12) continue;
     const p = await price(ticker);
     positions.push({ ticker, qty: h.qty, costUsd: h.costUsd, price: p?.usd ?? null, valueUsd: p ? p.usd * h.qty : null });
   }
-  const reserveUsd = (income * agent.rules.reservePct) / 100;
+  const reserveUsd = Math.max(0, (income * agent.rules.reservePct) / 100 - spent);
   const totalUsd = usdc + positions.reduce((a, p) => a + (p.valueUsd ?? p.costUsd), 0);
   return { usdc, reserveUsd, investableUsd: Math.max(0, usdc - reserveUsd), positions, totalUsd, incomeUsd: income };
 }

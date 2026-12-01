@@ -3,7 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { TRADABLE_STOCKS } from "../config/addresses.js";
 import { newId } from "../store/db.js";
 import { defaultModel, type ModelCall } from "../harness/model.js";
-import { PERSONAS } from "./personas.js";
+import { PERSONAS, personaById } from "./personas.js";
 import type { Agent, Persona } from "./types.js";
 
 /**
@@ -90,7 +90,7 @@ Rules:
 - Scope: 1-10 tickers from the universe that fit the sentence: core names plus related names whose news moves them. If the sentence wants something not in the universe (a stock, an ETF, shorting, leverage, options), list it in unavailable with the closest substitute or none.
 - Benchmark: the scope ticker that best represents "doing nothing".
 - Rules: sensible defaults for the style (max_position_pct 5-50).
-- Persona: only if the creator asked for one. Long-dead historical figures (died before ~1950), archetypes or original characters only. Never a living person or someone who died recently, never a company or brand as a character. If the request names one, set persona to null and explain in activity_warning, suggesting an archetype instead.
+- Persona: only if the creator asked for one. Reuse listed personas by curated_id when requested. For a custom persona, allow long-dead historical figures (died before ~1950), archetypes or original characters only. Never a living person or someone who died recently, never a company or brand as a character. If the request names one, set persona to null and explain in activity_warning, suggesting an archetype instead.
 - Never invent tickers. Call submit_plan once.`;
 }
 
@@ -161,11 +161,13 @@ export function validateDraft(sentence: string, personaRequest: string | null, p
   let persona: Persona | null = null;
   let personaRefused: string | null = null;
   if (personaRequest && LIVING.test(personaRequest)) personaRefused = "names a living or recent public figure; pick a historical figure or an archetype";
-  if (p.persona && !personaRefused) {
-    const curated = p.persona.curated_id ? PERSONAS.find((c) => c.id === p.persona!.curated_id) : null;
+  if (!personaRefused) {
+    const requestedName = personaRequest?.trim().toLowerCase();
+    const selected = PERSONAS.find((c) => c.name.toLowerCase() === requestedName);
+    const curated = selected ?? (p.persona?.curated_id ? personaById(p.persona.curated_id) : null);
     if (curated) persona = structuredClone(curated);
-    else if (LIVING.test(`${p.persona.name} ${p.persona.twist}`)) personaRefused = `persona "${p.persona.name}" looks like a living person`;
-    else
+    else if (p.persona && LIVING.test(`${p.persona.name} ${p.persona.twist}`)) personaRefused = `persona "${p.persona.name}" looks like a living person`;
+    else if (p.persona)
       persona = {
         id: newId("persona"),
         name: p.persona.name,

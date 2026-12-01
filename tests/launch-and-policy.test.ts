@@ -31,11 +31,12 @@ test("launch params: FDV bounds and input validation", () => {
 });
 
 test("policy: default deny, only approvals to Kyber and swaps through Kyber, no ETH, Base only", () => {
-  const rules = buildAgentPolicyRules();
+  const all = buildAgentPolicyRules();
+  assert.equal(all.length, 5, "4 transaction rules + 1 x402 typed-data rule (tested in venice.test.ts)");
+  assert.ok(all.every((r) => r.action === "ALLOW" && (r.method as string) !== "*"), "no catch-all rule");
+  const rules = all.filter((r) => r.method !== "eth_signTypedData_v4");
   assert.equal(rules.length, 4);
   for (const r of rules) {
-    assert.equal(r.action, "ALLOW");
-    assert.notEqual(r.method as string, "*", "no catch-all rule");
     const chain = r.conditions.find((c) => c.field === "chain_id");
     assert.equal(chain?.value, "8453");
     const value = r.conditions.find((c) => c.field === "value");
@@ -58,8 +59,8 @@ test("stock lookup: tickers ending in C (INTC) and token symbols (NVDAc) both re
   assert.throws(() => stockBySymbol("ZZZZ"));
 });
 
-test("tradable universe: 27 stocks, all with a USDC pool", () => {
-  assert.equal(TRADABLE_STOCKS.length, 27);
+test("tradable universe: 38 stocks, all with a USDC pool", () => {
+  assert.equal(TRADABLE_STOCKS.length, 38);
   assert.ok(TRADABLE_STOCKS.every((s) => s.address.toLowerCase().startsWith("0xb2") && s.usdcPool));
   assert.equal(TRADABLE_STOCKS.filter((s) => s.chainlinkFeed).length, 13);
 });

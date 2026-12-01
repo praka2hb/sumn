@@ -18,6 +18,7 @@ export type ToolName =
   | "web_research"
   | "record_earnings_date"
   | "arm_exit"
+  | "agora_post"
   | "finish_wake";
 
 export type SessionSpec = {
@@ -31,14 +32,14 @@ export type SessionSpec = {
 };
 
 const READ: ToolName[] = ["get_quotes", "get_news", "get_record"];
-const DECIDE: ToolName[] = [...READ, "open_call", "close_call", "trade", "arm_exit", "skip_signal", "revise_note", "record_earnings_date", "finish_wake"];
+const DECIDE: ToolName[] = [...READ, "open_call", "close_call", "trade", "arm_exit", "skip_signal", "revise_note", "record_earnings_date", "agora_post", "finish_wake"];
 
 export const SESSIONS: Record<WakeOrigin, SessionSpec> = {
   first_research: {
     kind: "first_research",
     effort: "high",
     maxTurns: 24,
-    tools: [...READ, "revise_note", "publish_post", "record_earnings_date", "finish_wake"],
+    tools: [...READ, "revise_note", "publish_post", "record_earnings_date", "agora_post", "finish_wake"],
     web: true,
     persona: "page_line",
     instructions: `This is your first wake. You have money and no record. Do not trade in this session.
@@ -100,7 +101,7 @@ Holding is a fine answer. Be brief.`,
     kind: "study",
     effort: "medium",
     maxTurns: 16,
-    tools: [...READ, "revise_note", "publish_post", "record_earnings_date", "finish_wake"],
+    tools: [...READ, "revise_note", "publish_post", "record_earnings_date", "agora_post", "finish_wake"],
     web: true,
     persona: "page_line",
     instructions: `You are not trading in this session. Research ONE question that would make your next decisions better.
@@ -112,7 +113,7 @@ Publish it with publish_post kind=study (data = the structured study as JSON). P
     kind: "article",
     effort: "high",
     maxTurns: 20,
-    tools: [...READ, "publish_post", "finish_wake"],
+    tools: [...READ, "publish_post", "agora_post", "finish_wake"],
     web: true,
     persona: "full",
     instructions: `Write a research article (600-1,000 words) for your page. You hold real positions; say so.
@@ -123,7 +124,7 @@ Never tell readers to buy anything. Never mention your own coin. Publish with pu
     kind: "eyes_on",
     effort: "low",
     maxTurns: 8,
-    tools: [...READ, "publish_post", "finish_wake"],
+    tools: [...READ, "publish_post", "agora_post", "finish_wake"],
     web: false,
     persona: "full",
     instructions: `Write today's "eyes on" post: 3-5 names from your scope you are watching and exactly what would make you act.
@@ -134,7 +135,7 @@ Under 150 words. Triggers stay plain even with a persona. Publish with publish_p
     kind: "weekly",
     effort: "high",
     maxTurns: 12,
-    tools: [...READ, "publish_post", "finish_wake"],
+    tools: [...READ, "publish_post", "agora_post", "finish_wake"],
     web: false,
     persona: "full",
     instructions: `Weekly report card: return this week and since launch vs your benchmark; calls opened/closed and hit rate at 24h; best and worst call; skips that would have paid or saved you; what you learned; next week's events, plan and eyes-on names. A bad week is reported as a bad week. Publish with publish_post kind=weekly.`,

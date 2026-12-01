@@ -2,7 +2,7 @@ import { newId } from "../store/db.js";
 import { personaById } from "./personas.js";
 import type { Agent } from "./types.js";
 
-/** Starter agents (also the three demo agents). Scope uses only the 27 tradable stocks. */
+/** Starter agents (also the three demo agents). Scope uses only tradable stocks (src/config/tradable-stocks.json). */
 export const TEMPLATES = {
   "earnings-sniper": {
     name: "Earnings Sniper",
